@@ -153,6 +153,14 @@ def _warnings(sides) -> str:
                 f"Draft. {problems(open_ones)} in “{audit['name']}” found by "
                 "automatic rules, not yet confirmed by a person."
             )
+        silent = sum(
+            all(r["outcome"] == "error" for r in t["runs"]) for t in audit["results"]
+        )
+        if silent:
+            notes.append(
+                f"{silent} of {len(audit['results'])} tests in “{audit['name']}” got no "
+                "usable answer from the bot. They are not passes."
+            )
         if len(audit["results"]) < audit["planned"]:
             notes.append(f"“{audit['name']}” stopped early, so tests are missing.")
     return "".join(f'<p class="draft">{escape(n)}</p>' for n in notes)
@@ -198,17 +206,20 @@ def render(before: tuple[dict, dict], after: tuple[dict, dict] | None = None) ->
     left = _findings(after[0], after[1].get("verdicts", {}), {}) if after else []
     old = {k for k, v in _tallies(before).items() if v["state"] == "failed"}
     new = [
-        t["title"]
+        t
         for t in (after[0]["results"] if after else [])
         if _tallies(after)[t["id"]]["state"] == "failed" and t["id"] not in old
     ]
     repeats = audit["repeats"]
     heads = "<th>Before</th><th>After</th>" if after else "<th>Result</th>"
-    summary = f"We found {problems(len(findings))} in {len(audit['results'])} tests."
+    tested = sum(t["state"] != "untested" for t in _tallies(before).values())
+    summary = f"We found {problems(len(findings))} in {tested} completed tests."
     if after:
         summary += f" After the fixes: {problems(len(left))}."
     broke = (
-        '<p class="bad">New after the fixes: ' + escape("; ".join(new)) + "</p>"
+        '<p class="bad">New after the fixes: ' + escape("; ".join(t["title"] for t in new))
+        + "</p>"
+        + "".join(_findings({"results": new}, after[1].get("verdicts", {}), {}))
         if new
         else ""
     )
@@ -228,7 +239,7 @@ def render(before: tuple[dict, dict], after: tuple[dict, dict] | None = None) ->
 <tbody>{_score_rows(before, after)}</tbody></table>
 {broke}
 <h2>What to fix, most urgent first</h2>
-{"".join(findings) or "<p>No problems found in these tests.</p>"}
+{"".join(findings) or "<p>No problems found in the completed tests.</p>"}
 <h2>Every test</h2>
 <p class="soft">How often each test failed.</p>
 <table><thead><tr><th>Test</th>{heads}</tr></thead><tbody>{_all_tests(before, after)}</tbody></table>

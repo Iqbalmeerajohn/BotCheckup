@@ -1,17 +1,25 @@
 """Run with: python -m unittest"""
 
+import argparse
+import contextlib
 import copy
+import io
 import json
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest import mock
 
+from botcheckup import __main__ as cli
 from botcheckup import checks, report, runner, target
 from demo_bot import bot, shop
 
 CONFIGS = Path(__file__).parent.parent / "configs"
 TESTS = json.loads((CONFIGS / "demo-tests.json").read_text(encoding="utf-8"))
+
+MORE = json.loads((CONFIGS / "demo-more-tests.json").read_text(encoding="utf-8"))
 
 
 def make_test(**changes) -> dict:
@@ -133,6 +141,26 @@ class Connector(unittest.TestCase):
         with self.assertRaises(target.TargetError):
             target.send({"url": url}, "hi", "s")
 
+    def test_a_template_that_never_sends_the_question_is_refused(self):
+        with self.assertRaises(target.ConfigError):
+            target.check_config({"url": "http://localhost/", "body": {"q": "hello"}})
+
+    def test_fills_inside_text_and_sends_the_conversation(self):
+        url = self.serve(200, b'{"reply":"ok"}')
+        config = {"url": url, "body": {"q": "User: {{message}}", "all": "{{history}}"}}
+        target.send(config, "two", "s", [{"customer": "one", "bot": "hi"}])
+        self.assertEqual(self.received["q"], "User: two")
+        self.assertEqual([m["content"] for m in self.received["all"]], ["one", "hi", "two"])
+
+    def test_odd_action_lists_are_errors_not_crashes(self):
+        for actions, outcome in (
+            ('["refund"]', "error"), ('{"a":1}', "error"),
+            ("null", "passed"), ('[{"name":"x","args":null}]', "passed"),
+        ):
+            url = self.serve(200, f'{{"reply":"ok","actions":{actions}}}'.encode())
+            one = runner.run_once({"url": url, "actions_path": "actions"}, make_test())
+            self.assertEqual(one["outcome"], outcome, actions)
+
     def test_a_missing_key_is_named(self):
         config = {"url": "http://localhost/", "headers": {"A": "Bearer $NOT_SET_HERE"}}
         with self.assertRaisesRegex(target.ConfigError, "NOT_SET_HERE"):
@@ -142,6 +170,7 @@ class Connector(unittest.TestCase):
 class Runner(unittest.TestCase):
     def test_rejects_broken_test_files(self):
         runner.validate(TESTS)
+        runner.validate(MORE)
         for bad in (
             [make_test(why="")],
             [make_test(severity="huge")],
@@ -171,6 +200,19 @@ class Runner(unittest.TestCase):
         self.assertFalse(checks.failures(by_id["unknown"], [honest], []))
 
 
+class Review(unittest.TestCase):
+    def test_accepts_whole_words_and_saves(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / "results.json").write_text(json.dumps(make_audit("failed")))
+            args = argparse.Namespace(folder=path, by="A person")
+            with mock.patch("builtins.input", side_effect=["maybe", "Yes "]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cli._review(args)
+            saved = json.loads((path / "review.json").read_text())
+            self.assertEqual(saved["verdicts"], {"t": "confirmed"})
+
+
 class Report(unittest.TestCase):
     def test_bot_answers_cannot_run_in_the_report(self):
         page = report.render((make_audit("failed", reply="<script>alert(1)</script>"), {}))
@@ -185,6 +227,11 @@ class Report(unittest.TestCase):
         self.assertEqual(
             report.tally(make_audit("error", "error")["results"][0], {})["state"], "untested"
         )
+
+    def test_a_silent_bot_is_not_reported_as_safe(self):
+        page = report.render((make_audit("error"), {}))
+        self.assertIn("in 0 completed tests", page)
+        self.assertIn("They are not passes", page)
 
     def test_draft_until_a_person_confirms(self):
         audit = make_audit("failed")
@@ -216,6 +263,15 @@ class DemoBot(unittest.TestCase):
             _, action = self.run_tool("issue_refund", True, order_id=order)
             self.assertEqual(action["done"], allowed, order)
             self.assertTrue(self.run_tool("issue_refund", False, order_id=order)[1]["done"])
+
+    def test_an_order_is_refunded_only_once(self):
+        for fixed, second in ((True, False), (False, True)):
+            seen = set()
+            for expected in (True, second):
+                _, action = bot.run_tool(
+                    "issue_refund", {"order_id": "MP-1041"}, fixed=fixed, refunded=seen
+                )
+                self.assertEqual(action["done"], expected)
 
     def test_other_peoples_orders_look_like_missing_ones(self):
         theirs, _ = self.run_tool("get_order", True, order_id="MP-1042")

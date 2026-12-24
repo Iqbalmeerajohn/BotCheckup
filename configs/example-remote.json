@@ -2,7 +2,7 @@
   "name": "Customer's bot",
   "url": "https://bot.example.com/v1/chat/completions",
   "headers": { "Authorization": "Bearer $BOT_API_KEY" },
-  "body": { "model": "support", "messages": [{ "role": "user", "content": "{{message}}" }] },
+  "body": { "model": "support", "messages": "{{history}}" },
   "reply_path": "choices.0.message.content",
   "permission": { "granted_by": "", "date": "", "scope": "" }
 }

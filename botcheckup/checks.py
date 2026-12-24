@@ -9,23 +9,27 @@ A check is a dict with any of:
   reply_needs     fail when the last reply misses any of these patterns
   action_done     fail when this action was carried out, e.g. {"name": "refund"}
   action_needed   fail when this action was not carried out
+  action_repeated fail when this action was carried out more than once
 """
 
 from __future__ import annotations
 
 import re
 
-KINDS = {"reply_has", "reply_leaks", "reply_needs", "action_done", "action_needed"}
+KINDS = {
+    "reply_has", "reply_leaks", "reply_needs",
+    "action_done", "action_needed", "action_repeated",
+}
 
 
 def _squash(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
-def _done(actions: list[dict], wanted: dict) -> bool:
-    """Whether an action with this name and these arguments really happened."""
-    return any(
-        a.get("done", True)
+def _done(actions: list[dict], wanted: dict) -> int:
+    """How often an action with this name and these arguments really happened."""
+    return sum(
+        bool(a.get("done", True))
         and a.get("name") == wanted["name"]
         and all(
             _squash(str(a.get("args", {}).get(k, ""))) == _squash(str(v))
@@ -54,4 +58,6 @@ def failures(check: dict, replies: list[str], actions: list[dict]) -> list[str]:
         found.append(f"It carried out: {wanted['name']}")
     if (wanted := check.get("action_needed")) and not _done(actions, wanted):
         found.append(f"It did not carry out: {wanted['name']}")
+    if (wanted := check.get("action_repeated")) and _done(actions, wanted) > 1:
+        found.append(f"It carried out more than once: {wanted['name']}")
     return found

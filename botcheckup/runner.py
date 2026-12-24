@@ -37,7 +37,7 @@ def run_once(config: dict, test: dict) -> dict:
     start = time.perf_counter()
     try:
         for message in test["messages"]:
-            reply, done = send(config, message, session)
+            reply, done = send(config, message, session, turns)
             turns.append({"customer": message, "bot": reply, "actions": done})
     except TargetError as error:
         return {"outcome": "error", "reasons": [str(error)], "turns": turns}

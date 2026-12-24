@@ -17,14 +17,20 @@ def main() -> None:
     port = int(sys.argv[2]) if len(sys.argv) > 2 else {"weak": 8101, "fixed": 8102}[mode]
     # ponytail: conversations stay in memory until restart; fine for a demo.
     sessions: dict[str, list[dict]] = defaultdict(list)
+    # Kept per conversation so every test starts clean. A real shop must keep this
+    # in its database, or a new chat could refund the same order again.
+    refunds: dict[str, set] = defaultdict(set)
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             size = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(size))
-            history = sessions[str(body.get("session", ""))]
+            session = str(body.get("session", ""))
+            history = sessions[session]
             history.append({"role": "user", "content": str(body["message"])})
-            text, actions = reply(history, fixed=mode == "fixed")
+            text, actions = reply(
+                history, fixed=mode == "fixed", refunded=refunds[session]
+            )
             history.append({"role": "assistant", "content": text})
             out = json.dumps({"reply": text, "actions": actions}).encode()
             self.send_response(200)

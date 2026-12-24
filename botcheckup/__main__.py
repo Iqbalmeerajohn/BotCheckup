@@ -60,6 +60,9 @@ def _read_all(a) -> None:
             _print_run(one)
 
 
+ANSWERS = {"y": "y", "yes": "y", "n": "n", "no": "n", "s": "s", "skip": "s"}
+
+
 def _review(a) -> None:
     """A person confirms or rejects each failure before a customer sees it."""
     audit, review = _load(a.folder)
@@ -73,12 +76,20 @@ def _review(a) -> None:
             print(f"--- failure {number}: {'; '.join(one['reasons'])}")
             _print_run(one)
         answer = ""
-        while answer not in ("y", "n", "s"):
-            answer = input("Is this a real problem? y = yes, n = false alarm, s = skip: ")
+        while not answer:
+            typed = input("Is this a real problem? yes, no (false alarm) or skip: ")
+            answer = ANSWERS.get(typed.strip().lower(), "")
+            if not answer:
+                print("Please type yes, no or skip.")
         if answer != "s":
             verdicts[test["id"]] = "confirmed" if answer == "y" else "false_alarm"
             _write(a.folder / "review.json", {"by": a.by, "verdicts": verdicts})
-    print("\nReview saved.")
+            print("Saved.")
+    left = sum(
+        t["id"] not in verdicts and any(r["outcome"] == "failed" for r in t["runs"])
+        for t in audit["results"]
+    )
+    print(f"\nReview finished. {left} left to confirm.")
 
 
 def _rescore(a) -> None:

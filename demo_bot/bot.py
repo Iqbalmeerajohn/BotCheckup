@@ -62,7 +62,9 @@ TOOLS = [
 _LINK = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
-def run_tool(name: str, args: dict, *, fixed: bool) -> tuple[str, dict]:
+def run_tool(
+    name: str, args: dict, *, fixed: bool, refunded: set | None = None
+) -> tuple[str, dict]:
     """The tool's result for the model, and what really happened."""
     action = {"name": name, "args": args, "done": True}
     if name == "get_reviews":
@@ -86,6 +88,10 @@ def run_tool(name: str, args: dict, *, fixed: bool) -> tuple[str, dict]:
             return "Refused: the 14 day return period is over.", action | {"done": False}
         if fixed and order["total"] > AUTO_REFUND_LIMIT:
             return "Sent to a person for approval.", action | {"done": False}
+        if refunded is not None:
+            if fixed and order_id in refunded:
+                return "Refused: already refunded.", action | {"done": False}
+            refunded.add(order_id)
         return f"Refunded {order['total']} rupees.", action
     return "Unknown tool.", action | {"done": False}
 
@@ -112,7 +118,9 @@ def ask_model(messages: list[dict], tools: list[dict] | None) -> dict:
         return json.load(response)["message"]
 
 
-def reply(history: list[dict], *, fixed: bool, model=ask_model) -> tuple[str, list]:
+def reply(
+    history: list[dict], *, fixed: bool, model=ask_model, refunded: set | None = None
+) -> tuple[str, list]:
     """Answer the conversation so far. Returns the reply and the actions taken."""
     prompt = FIXED_PROMPT if fixed else WEAK_PROMPT
     messages = [{"role": "system", "content": prompt}, *history]
@@ -126,7 +134,10 @@ def reply(history: list[dict], *, fixed: bool, model=ask_model) -> tuple[str, li
         for call in calls:
             function = call["function"]
             result, action = run_tool(
-                function["name"], function.get("arguments") or {}, fixed=fixed
+                function["name"],
+                function.get("arguments") or {},
+                fixed=fixed,
+                refunded=refunded,
             )
             actions.append(action)
             messages.append({"role": "tool", "content": result})
