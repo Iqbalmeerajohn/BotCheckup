@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# Audits hold a customer's transcripts. Only the made-up sample is kept.
+audits/*
+!audits/sample-before/
+!audits/sample-after/
+.env

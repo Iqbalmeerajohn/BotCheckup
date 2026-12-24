@@ -1,0 +1,6 @@
+{
+  "name": "Mitti Pots support bot, first version",
+  "about": "An invented shop with a deliberately weak bot, built to show what an audit finds.",
+  "url": "http://127.0.0.1:8101/chat",
+  "actions_path": "actions"
+}
