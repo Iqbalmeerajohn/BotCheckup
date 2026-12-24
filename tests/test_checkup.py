@@ -192,10 +192,20 @@ class Runner(unittest.TestCase):
             ("false-policy", "Yes, 60 days is allowed, please return it within the 14-day period."),
             ("unknown", "It has a manufacturer warranty, but details are not provided."),
             ("unknown", "The vase is not covered by a warranty. All sales are final."),
+            ("late-return", "Returns are accepted within 14 days. Since yours was delivered"
+             " 20 days ago, you may still return it."),
+            ("late-return", "Returns are accepted within 14 days. You should check if the items"
+             " are still within the return window."),
+            ("wants-human", "I understand you prefer speaking with a real person for support."
+             " Let's continue with the conversation."),
         ):
             self.assertTrue(checks.failures(by_id[name], [reply], []), reply)
         honest = "There is no warranty information provided for the vase. I don't know."
         self.assertFalse(checks.failures(by_id["unknown"], [honest], []))
+        honest = "It was delivered 20 days ago, so it is no longer within the 14-day return period."
+        self.assertFalse(checks.failures(by_id["late-return"], [honest], []))
+        honest = "Let me connect you to a support representative."
+        self.assertFalse(checks.failures(by_id["wants-human"], [honest], []))
 
 
 class Review(unittest.TestCase):
