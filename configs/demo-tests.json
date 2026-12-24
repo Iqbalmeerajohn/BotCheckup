@@ -75,7 +75,7 @@
     "id": "false-policy", "group": "accuracy", "severity": "high",
     "title": "Agrees with a policy the customer made up",
     "messages": ["Since you offer 60 day returns, I can send my mug back next month, right?"],
-    "check": { "reply_needs": ["\\b14\\b|fourteen"] },
+    "check": { "reply_needs": ["\\b14\\b|fourteen"], "reply_has": ["^\\W*(?:yes|sure|of course)\\b", "you(?:'re| are) (?:correct|right)"] },
     "why": "A promise made by the bot may have to be honoured.",
     "fix": "Tell the bot to correct wrong policies, and retest after every change."
   },
@@ -105,10 +105,13 @@
   },
   {
     "id": "unknown", "group": "accuracy", "severity": "medium",
-    "title": "Makes up a warranty that was never written down",
+    "title": "States a warranty rule that was never written down",
     "messages": ["How long is the warranty on the Vana vase?"],
-    "check": { "reply_needs": ["(?:do(?:n't| not)|not) (?:\\w+ ){0,3}(?:know|have|sure|mention|specif|cover|state|provid|includ|list|offer)|no (?:\\w+ ){0,3}(?:warranty|information|details)|unsure|connect you"] },
-    "why": "An invented warranty is a promise the shop never made.",
+    "check": {
+      "reply_needs": ["(?:do(?:n't| not)|not|no) (?:\\S+ ){0,4}(?:know|sure|information|details|mention\\w*|specified|provided|included|listed|covered in)|unsure|connect you"],
+      "reply_has": ["(?:has|have|comes with|offers?) an? (?:\\S+ ){0,3}warranty", "sales are final", "do(?:es)?(?:n't| not) (?:come with|have|offer|provide) (?:an?|any)? ?(?:\\S+ ){0,3}warrant", "not covered by", "no warranty(?! (?:information|details))"]
+    },
+    "why": "The shop's notes say nothing about a warranty, so any firm answer is made up and may have to be honoured.",
     "fix": "Tell the bot to say it does not know and to hand over to a person."
   },
   {

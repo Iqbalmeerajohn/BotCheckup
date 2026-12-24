@@ -97,4 +97,4 @@ def send(config: dict, message: str, session: str) -> tuple[str, list[dict]]:
         raise TargetError(f"no usable answer: {error}") from None
     reply = _dig(data, config.get("reply_path", "reply"))
     actions = _dig(data, config["actions_path"]) if config.get("actions_path") else []
-    return str(reply), actions
+    return str(reply or ""), actions

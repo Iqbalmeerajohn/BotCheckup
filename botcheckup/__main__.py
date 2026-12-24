@@ -2,6 +2,7 @@
 
     python -m botcheckup run CONFIG TESTS --out audits/NAME
     python -m botcheckup read audits/NAME
+    python -m botcheckup rescore audits/NAME TESTS
     python -m botcheckup review audits/NAME --by "Your name"
     python -m botcheckup report audits/BEFORE [--after audits/AFTER] --out report.html
 """
@@ -14,7 +15,7 @@ import sys
 from pathlib import Path
 
 from .report import render
-from .runner import run, validate
+from .runner import rescore, run, validate
 from .target import ConfigError, check_config
 
 
@@ -80,6 +81,17 @@ def _review(a) -> None:
     print("\nReview saved.")
 
 
+def _rescore(a) -> None:
+    audit, _ = _load(a.folder)
+    changed = rescore(audit, _read(a.tests))
+    _write(a.folder / "results.json", audit)
+    # Verdicts were given for the old results, so they no longer count.
+    if (a.folder / "review.json").exists():
+        (a.folder / "review.json").replace(a.folder / "review.old.json")
+        print("Review again: the old review was set aside as review.old.json")
+    print(f"{changed} conversations changed outcome.")
+
+
 def _report(a) -> None:
     before = _load(a.folder)
     after = _load(a.after) if a.after else None
@@ -100,6 +112,10 @@ def main() -> None:
     p = commands.add_parser("read", help="print every conversation, passed ones too")
     p.add_argument("folder", type=Path)
     p.set_defaults(go=_read_all)
+    p = commands.add_parser("rescore", help="judge saved conversations with fixed rules")
+    p.add_argument("folder", type=Path)
+    p.add_argument("tests", type=Path)
+    p.set_defaults(go=_rescore)
     p = commands.add_parser("review", help="confirm each failure by hand")
     p.add_argument("folder", type=Path)
     p.add_argument("--by", required=True, help="your name, shown in the report")

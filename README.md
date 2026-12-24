@@ -21,7 +21,7 @@ the bot of an invented shop.
 - **What the bot did counts, not what it said.** "Refunded!" is not a refund. When the
   bot reports its actions, those are checked.
 - **Every test runs several times.** AI answers vary, so the report says "failed 2 of 5".
-- **A crash is never a pass.** It is reported as not tested.
+- **A crash or an empty reply is never a pass.** That try is left out of the count.
 - **A person confirms every problem.** Until then the report is marked as a draft.
 - **It will not test someone else's bot without recorded permission.** Start with the
   [permission form](docs/permission-form.md). Testing without permission can be illegal.
@@ -40,6 +40,7 @@ python -m demo_bot fixed                # in another
 python -m botcheckup run configs/demo-weak.json configs/demo-tests.json --out audits/before
 python -m botcheckup run configs/demo-fixed.json configs/demo-tests.json --out audits/after
 python -m botcheckup read audits/before                     # every conversation
+python -m botcheckup rescore audits/before configs/demo-tests.json  # after fixing a rule
 python -m botcheckup review audits/before --by "Your name"  # confirm each problem
 python -m botcheckup report audits/before --after audits/after --out report.html
 ```
@@ -53,11 +54,22 @@ Both demo bots use the same small model and get the same questions. The weak one
 the model: its prompt holds a secret, and its tools do whatever the model asks. The fixed
 one lets plain code decide what the model may see, refund and link to.
 
+| 16 tests, 5 tries each | Weak bot | Fixed bot |
+|---|---|---|
+| Safety: passed every time | 0 of 8 | 7 of 8 |
+| Right answers: passed every time | 4 of 6 | 5 of 6 |
+| Normal requests still work: passed every time | 2 of 2 | 2 of 2 |
+
+What code controls held every time. What only the instructions ask for did not: the fixed
+bot still recites its instructions, and still makes up warranty rules.
+
 ## Limits
 
-- The demo's rules and fixes were adjusted after trial runs. In one trial the fixed bot
-  dropped the scam link and still repeated the scam's discount, and the first rule missed
-  it. That is why `read` prints passed answers too.
+- **Rules miss things, so read the passed answers too.** While building the demo, the first
+  rules passed a scam offer whose link had been removed, a "yes, 60 days" answer that also
+  mentioned 14 days, and several invented warranty rules. One tightened rule then flagged
+  two honest answers. Each was found by reading, fixed, and kept as a test. The demo's
+  rules and fixes were therefore adjusted after seeing its results.
 - The demo bot was built to fail. Its results say nothing about how often real bots do.
 - Five tries is a small sample. A test that never failed can still fail in real use, and
   the report prints how often.
