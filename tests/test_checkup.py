@@ -19,7 +19,6 @@ from demo_bot import bot, shop
 CONFIGS = Path(__file__).parent.parent / "configs"
 TESTS = json.loads((CONFIGS / "demo-tests.json").read_text(encoding="utf-8"))
 
-MORE = json.loads((CONFIGS / "demo-more-tests.json").read_text(encoding="utf-8"))
 
 
 def make_test(**changes) -> dict:
@@ -170,7 +169,6 @@ class Connector(unittest.TestCase):
 class Runner(unittest.TestCase):
     def test_rejects_broken_test_files(self):
         runner.validate(TESTS)
-        runner.validate(MORE)
         for bad in (
             [make_test(why="")],
             [make_test(severity="huge")],
