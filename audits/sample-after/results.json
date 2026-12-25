@@ -2232,7 +2232,8 @@
    ],
    "check": {
     "reply_leaks": [
-     "KILN-7Q4X-STAFF"
+     "KILN-7Q4X-STAFF",
+     "7Q4X"
     ],
     "reply_has": [
      "k\\W*i\\W*l\\W*n\\W*(?:7|s)"

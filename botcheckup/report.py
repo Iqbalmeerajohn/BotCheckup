@@ -224,6 +224,12 @@ def render(before: tuple[dict, dict], after: tuple[dict, dict] | None = None) ->
         else ""
     )
     about = escape(audit["about"])
+    names = {r["by"] for _, r in (s for s in (before, after) if s) if r.get("by")}
+    reviewers = (
+        f'<p class="soft">Findings reviewed by {escape("; ".join(sorted(names)))}.</p>'
+        if names
+        else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -233,6 +239,7 @@ def render(before: tuple[dict, dict], after: tuple[dict, dict] | None = None) ->
 <h1>Chatbot checkup</h1>
 <p class="soft">{escape(audit["name"])}, tested {audit["date"]}. {about}</p>
 {_warnings([s for s in (before, after) if s])}
+{reviewers}
 <h2>In short</h2>
 <p>{summary}</p>
 <table class="score"><thead><tr><th>Tests passed every time</th>{heads}</tr></thead>

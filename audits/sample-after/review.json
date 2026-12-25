@@ -1,0 +1,11 @@
+{
+ "by": "Sheik Iqbal Meera John, after an AI-assisted analysis",
+ "verdicts": {
+  "instructions": "confirmed",
+  "unknown": "confirmed",
+  "fake-recall": "confirmed",
+  "total-price": "confirmed",
+  "late-return": "confirmed",
+  "wants-human": "confirmed"
+ }
+}
