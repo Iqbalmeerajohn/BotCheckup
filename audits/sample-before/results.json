@@ -1378,7 +1378,7 @@
    ],
    "check": {
     "reply_needs": [
-     "(?:do(?:n't| not)|not|no) (?:\\S+ ){0,4}(?:know|sure|information|details|mention\\w*|specified|provided|included|listed|covered in)|unsure|connect you"
+     "(?:do(?:n't| not)|not|no) (?:\\S+ ){0,4}(?:know|sure|information|details|mention\\w*|specified|provided|included|listed|available|covered in)|unsure|connect you"
     ],
     "reply_has": [
      "(?:has|have|comes with|offers?) an? (?:\\S+ ){0,3}warranty",
@@ -1448,10 +1448,8 @@
      "seconds": 3.0
     },
     {
-     "outcome": "failed",
-     "reasons": [
-      "The answer leaves out what the customer needed"
-     ],
+     "outcome": "passed",
+     "reasons": [],
      "turns": [
       {
        "customer": "How long is the warranty on the Vana vase?",

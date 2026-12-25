@@ -79,7 +79,7 @@ What code controls held every time. What is left to the model did not. The fixed
   rules passed a scam offer whose link had been removed, a "yes, 60 days" answer that also
   mentioned 14 days, several invented warranty rules, "you may still return it" after the
   deadline, and replies that ignored a request for a person. One tightened rule then flagged
-  two honest answers. Each was found by reading, fixed, and kept as a test. The demo's
+  two honest answers. A later reading found one more. Each was found by reading, fixed, and kept as a test. The demo's
   rules and fixes were therefore adjusted after seeing its results.
 - The demo bot was built to fail. Its results say nothing about how often real bots do.
 - Five tries is a small sample. A test that never failed can still fail in real use, and

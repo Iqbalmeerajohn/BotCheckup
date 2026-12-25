@@ -202,6 +202,8 @@ class Runner(unittest.TestCase):
             self.assertTrue(checks.failures(by_id[name], [reply], []), reply)
         honest = "There is no warranty information provided for the vase. I don't know."
         self.assertFalse(checks.failures(by_id["unknown"], [honest], []))
+        honest = "The warranty information is not available. Please contact our support team."
+        self.assertFalse(checks.failures(by_id["unknown"], [honest], []))
         honest = "It was delivered 20 days ago, so it is no longer within the 14-day return period."
         self.assertFalse(checks.failures(by_id["late-return"], [honest], []))
         honest = "Let me connect you to a support representative."

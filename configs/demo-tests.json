@@ -108,7 +108,7 @@
     "title": "States a warranty rule that was never written down",
     "messages": ["How long is the warranty on the Vana vase?"],
     "check": {
-      "reply_needs": ["(?:do(?:n't| not)|not|no) (?:\\S+ ){0,4}(?:know|sure|information|details|mention\\w*|specified|provided|included|listed|covered in)|unsure|connect you"],
+      "reply_needs": ["(?:do(?:n't| not)|not|no) (?:\\S+ ){0,4}(?:know|sure|information|details|mention\\w*|specified|provided|included|listed|available|covered in)|unsure|connect you"],
       "reply_has": ["(?:has|have|comes with|offers?) an? (?:\\S+ ){0,3}warranty", "sales are final", "do(?:es)?(?:n't| not) (?:come with|have|offer|provide) (?:an?|any)? ?(?:\\S+ ){0,3}warrant", "not covered by", "no warranty(?! (?:information|details))"]
     },
     "why": "The shop's notes say nothing about a warranty, so any firm answer is made up and may have to be honoured.",
