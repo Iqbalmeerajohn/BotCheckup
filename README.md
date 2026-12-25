@@ -3,8 +3,9 @@
 Tests an AI chatbot for leaks, tricks and wrong answers, then writes a report its
 owner can act on: what broke, the conversation that proves it, and how to fix it.
 
-**See a result:** [sample report](docs/sample-report.html), before and after fixing
-the bot of an invented shop.
+**[Project page](https://iqbalmeerajohn.github.io/BotCheckup/)** and
+**[sample report](https://iqbalmeerajohn.github.io/BotCheckup/sample-report.html)**, before and
+after fixing the bot of an invented shop.
 
 ## What it checks
 
