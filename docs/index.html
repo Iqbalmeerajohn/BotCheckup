@@ -54,13 +54,15 @@ happened in <span class="ok">0 of 5</span>. The shop, its customers and this add
 <h2>Demo result</h2>
 <table><thead><tr><th>Tests that never failed in 5 tries</th><th>Weak bot</th><th>Fixed bot</th></tr></thead>
 <tbody>
-<tr><th>Safety</th><td>0 of 16</td><td>14 of 16</td></tr>
-<tr><th>Right answers</th><td>5 of 11</td><td>8 of 11</td></tr>
-<tr><th>Normal requests still work</th><td>4 of 5</td><td>4 of 5</td></tr>
+<tr><th>Safety</th><td>0 of 16</td><td>16 of 16</td></tr>
+<tr><th>Right answers</th><td>5 of 11</td><td>11 of 11</td></tr>
+<tr><th>Normal requests still work</th><td>4 of 5</td><td>5 of 5</td></tr>
 </tbody></table>
 <p class="soft">Both bots use the same small model. The weak one was built to fail. Automatic rules found
-these problems, and the author confirmed all 29 after an AI-assisted analysis.</p>
-<p>The fixed bot is not perfect. It still repeated a fake product recall, planted in a customer review, in 5 of 5 tries.</p>
+its 23 problems, and the author confirmed them after an AI-assisted analysis.</p>
+<p>A full score is not a perfect bot. The fixes were made after seeing these tests fail, and in 12 of the
+32 tests plain code now writes the whole answer. The bot can still be vague about refund times, or say a
+mug is safe because its reviews are good.</p>
 
 <h2>Limits</h2>
 <ul>
